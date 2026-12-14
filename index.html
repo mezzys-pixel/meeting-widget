@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Time zones</title>
-  <!-- ?v=3: raise this number after changing a file, so browsers fetch the new copy -->
-  <link rel="stylesheet" href="style.css?v=3">
+  <!-- ?v=4: raise this number after changing a file, so browsers fetch the new copy -->
+  <link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
   <main class="widget">
@@ -63,11 +63,50 @@
     <!-- Filled in by event.js when the address has ?e=... -->
     <section class="card event-card" id="event-card" hidden></section>
 
+    <!-- Members add their availability here (respond.js) -->
+    <section class="card form answer-card" id="answer-card" hidden>
+      <h2 id="answer-title"></h2>
+      <form id="answer-form" class="answer-form" novalidate>
+        <div class="who">
+          <label class="field">Your name
+            <input type="text" id="member-name" maxlength="30" autocomplete="off">
+          </label>
+          <label class="field pin">4-digit PIN
+            <input type="password" id="member-pin" maxlength="4" inputmode="numeric" autocomplete="off">
+          </label>
+        </div>
+        <button type="button" class="secondary load" id="answer-load">Load my answer</button>
+
+        <fieldset class="field">
+          <legend>Pick your icon</legend>
+          <div class="icons" id="icons"></div>
+        </fieldset>
+
+        <label class="field">Your time zone
+          <select id="member-zone"></select>
+        </label>
+        <p class="muted small" id="zone-note"></p>
+        <div class="phone-tip answer-tip">To scroll on a phone, swipe the times on the left, not the boxes.</div>
+        <div class="paint-scroll">
+          <div class="paint-grid" id="paint-grid"></div>
+        </div>
+
+        <p id="answer-message" role="status"></p>
+        <button type="submit" class="primary" id="answer-submit">Submit answers</button>
+        <p class="muted small">
+          Only you can change your answers, using your name and PIN. Anyone with the event link
+          will be able to see names and free times. A PIN is light protection, so don't reuse
+          one that matters.
+        </p>
+      </form>
+    </section>
+
   </main>
 
   <script src="cities.js?v=3"></script>
   <script src="config.js?v=3"></script>
   <script src="script.js?v=3"></script>
-  <script src="event.js?v=3"></script>
+  <script src="respond.js?v=4"></script>
+  <script src="event.js?v=4"></script>
 </body>
 </html>

@@ -449,6 +449,73 @@ fieldset.field legend { padding: 0; margin-bottom: 5px; }
 .error { color: #B42318; }
 .small { font-size: 12px; }
 
+/* ---------- Members' availability ---------- */
+.answer-card { margin-top: 14px; }
+.answer-card h2 { overflow-wrap: anywhere; }
+.answer-form { display: flex; flex-direction: column; gap: 14px; max-width: 640px; }
+.answer-form p:empty { display: none; }
+
+.who { display: flex; gap: 8px; }
+.who .field { flex: 1; min-width: 0; }
+.who .pin { flex: 0 0 110px; }
+.form input[type="password"] {
+  width: 100%;
+  font: inherit;
+  border: 1px solid #D4D4D4;
+  border-radius: 8px;
+  padding: 8px 10px;
+}
+.load { align-self: flex-start; padding: 6px 12px; }
+
+.icons { display: grid; grid-template-columns: repeat(8, 36px); gap: 6px; }
+.icon-choice { position: relative; cursor: pointer; }
+.icon-choice input { position: absolute; opacity: 0; }
+.icon-choice span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  font-size: 19px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  background: #F1F1F0;
+}
+.icon-choice input:checked + span { border-color: var(--blue); background: #E8F0FD; }
+.icon-choice input:focus-visible + span { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+.paint-scroll { overflow-x: auto; }
+.paint-grid {
+  display: grid;
+  gap: 3px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.day-label { text-align: center; font-size: 11px; color: var(--muted); white-space: nowrap; padding: 0 3px; }
+.time-label {
+  position: sticky;   /* stays put while many days scroll sideways */
+  left: 0;
+  background: #fff;
+  align-self: center;
+  font-size: 11px;
+  color: var(--muted);
+}
+.cell {
+  height: 26px;
+  border: 0;
+  border-radius: 4px;
+  background: #EDEDEB;
+  cursor: pointer;
+  touch-action: none;   /* a finger paints instead of scrolling */
+}
+.cell.on { background: var(--paint); }
+.cell:focus-visible { outline: 2px solid var(--blue); }
+
+@media (max-width: 420px) {
+  .icons { grid-template-columns: repeat(6, 36px); }
+}
+.answer-tip { padding: 0; }
+
 /* ---------- Phones: stack the left part so the strip has room ---------- */
 @media (max-width: 640px) {
   .widget { padding: 10px; }

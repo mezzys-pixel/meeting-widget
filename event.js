@@ -66,8 +66,8 @@ function showEvent(info, isAdmin) {
     addLine("p", "Suggested time: " + fullDate(start) + ", " + clockText(start) + " - " +
                  clockText(end) + " (" + info.city + ")");
   }
-  addLine("p", "Marking your availability is coming soon.", "muted");
   eventCard.hidden = false;
+  startAnswers(info, eventId);
 }
 
 async function loadEvent() {
