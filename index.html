@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Time zones</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="widget">
+
+    <!-- Top bar: title on the left, selected length and 12h/24h toggle on the right -->
+    <header class="top">
+      <h1>Time zones</h1>
+      <div class="top-right">
+        <span id="selected-text" class="muted"></span>
+        <div class="toggle" role="group" aria-label="Clock format">
+          <button type="button" data-format="12">12h</button>
+          <button type="button" data-format="24">24h</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- The card that holds the grid -->
+    <section class="card">
+      <!-- script.js fills this box with the hour labels and one row per city -->
+      <div class="grid-scroll">
+        <div class="grid" id="grid"></div>
+      </div>
+
+      <div class="phone-tip">Swipe the hour numbers to scroll. Drag on a row to select.</div>
+
+      <div class="card-footer">
+        <div class="footer-left">
+          <div class="add-city">
+            <input type="text" id="city-search" placeholder="+ Add city" autocomplete="off"
+                   role="combobox" aria-label="Add city" aria-expanded="false"
+                   aria-controls="city-results">
+            <ul id="city-results" role="listbox" hidden></ul>
+          </div>
+
+          <label class="check">
+            <input type="checkbox" id="show-work">
+            Show work hours
+          </label>
+          <div id="work-hours" class="work-hours" hidden>
+            From <select id="work-start" aria-label="Work start"></select>
+            to <select id="work-end" aria-label="Work end"></select>
+          </div>
+        </div>
+
+        <div class="legend">
+          <span><i class="swatch night"></i>Night</span>
+          <span><i class="swatch edge"></i>Early, late</span>
+          <span><i class="swatch work"></i>Work hours</span>
+          <span><i class="now-key"></i>Current time</span>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="cities.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

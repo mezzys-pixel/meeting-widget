@@ -1,0 +1,366 @@
+/* ---------- Colors and sizes in one place ---------- */
+:root {
+  --night: #E4E6EE;         /* 22:00 to 06:00 */
+  --edge: #FEF6E4;          /* 06:00 to 09:00 and 17:00 to 22:00 */
+  --work: #E8F6EE;          /* 09:00 to 17:00 */
+  --midnight: #D1DBED;      /* day-change cell */
+  --midnight-text: #3D4F73;
+
+  --blue: #2F6FDE;
+  --now: #E5484D;
+  --text: #1F2328;
+  --muted: #6B7280;
+  --border: #E6E6E6;
+  --bg: #F7F7F7;
+
+  --hour: 27px;             /* width of one hour block, including its 1px gap */
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 13px;
+}
+
+.widget {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+.muted { color: var(--muted); }
+
+/* ---------- Top bar ---------- */
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 4px 0 14px;
+}
+
+h1 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.top-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.toggle {
+  display: inline-flex;
+  padding: 2px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+}
+
+.toggle button {
+  border: 0;
+  background: transparent;
+  font: inherit;
+  color: var(--muted);
+  padding: 4px 10px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.toggle button[aria-pressed="true"] {
+  background: #E8F0FD;
+  color: var(--blue);
+  font-weight: 500;
+}
+
+/* ---------- Card ---------- */
+.card {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 0 12px;
+}
+
+/* The grid scrolls sideways on narrow screens */
+.grid-scroll {
+  overflow-x: auto;
+}
+
+.grid {
+  width: max-content;
+}
+
+/* ---------- One row (also used for the hour-label row) ---------- */
+.row {
+  display: flex;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+/* Left part of a row: name, icons, time range. It "sticks" while the strip scrolls. */
+.city-info {
+  position: sticky;
+  left: 0;
+  z-index: 3;
+  flex: none;
+  width: 280px;
+  padding: 0 12px 0 14px;
+  background: #fff;
+  display: grid;
+  grid-template-columns: 1fr 36px 118px;
+  grid-template-areas: "name actions range";
+  align-items: center;
+  column-gap: 6px;
+}
+
+.city-name { grid-area: name; min-width: 0; }
+.city-name .name { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.city-name .sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.home-tag { color: var(--blue); }
+
+/* Two by two: up and home on top, down and remove below */
+.actions {
+  grid-area: actions;
+  display: grid;
+  grid-template-columns: repeat(2, 18px);
+  justify-items: center;
+  align-items: center;
+  gap: 2px 0;
+}
+.icon-btn:disabled { opacity: 0.25; cursor: default; background: none; }
+
+.icon-btn {
+  border: 0;
+  background: none;
+  padding: 1px;
+  color: var(--muted);
+  cursor: pointer;
+  line-height: 1;
+  font: inherit;
+  font-size: 12px;
+  border-radius: 3px;
+}
+.icon-btn:hover { color: var(--text); background: #F1F1F1; }
+.icon-btn svg { display: block; width: 14px; height: 14px; }
+
+.range { grid-area: range; text-align: center; }
+.range-time { font-weight: 600; white-space: nowrap; }
+.range-date { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+/* ---------- The strip: 24 hours, each split into two halves ---------- */
+.strip {
+  position: relative;
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(24, var(--hour));
+  height: 36px;
+  margin-right: 14px;
+  touch-action: none;   /* lets a finger drag instead of scrolling the page */
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.hours .strip {
+  height: 16px;
+  touch-action: auto;
+}
+
+.hour-label {
+  font-size: 11px;
+  color: var(--muted);
+  text-align: center;
+  align-self: end;
+}
+
+/* One hour block = four quarter hours side by side. Margin makes the 1px gap. */
+.block {
+  position: relative;
+  display: flex;
+  margin: 0 0.5px;
+  border-radius: 3px;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.quarter { flex: 1; }
+.quarter.night { background: var(--night); }
+.quarter.edge { background: var(--edge); }
+.quarter.work { background: var(--work); }
+.block.midnight .quarter { background: var(--midnight); }
+
+/* Thin green bar under your own work hours (when "Show work hours" is on) */
+.quarter.my-work { box-shadow: inset 0 -3px 0 #2E9E6B; }
+
+/* Cells outside the chosen range fade out */
+.quarter.dim { opacity: 0.3; }
+
+/* The number on top of a block */
+.label {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.05;
+  font-size: 11.5px;
+  color: #4B5563;
+  pointer-events: none;   /* clicks go to the quarters underneath */
+}
+.label .ampm { font-size: 9px; }
+.label .min { font-size: 8px; }
+.label .mon { font-size: 8px; font-weight: 600; letter-spacing: 0.02em; }
+.label .day { font-weight: 700; }
+
+.block.midnight .label { color: var(--midnight-text); }
+
+.label.on { color: var(--text); }
+.label.dim { color: var(--muted); opacity: 0.5; }
+
+/* Only one half chosen: squeeze the number into that half so it stays inside the outline */
+.label.part-left { right: 50%; font-size: 9.5px; letter-spacing: -0.03em; }
+.label.part-right { left: 50%; font-size: 9.5px; letter-spacing: -0.03em; }
+.label.part-left .ampm, .label.part-right .ampm { font-size: 7.5px; }
+.label.part-left .min, .label.part-right .min,
+.label.part-left .mon, .label.part-right .mon { display: none; }
+
+/* Blue outline around the chosen range */
+.outline {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  border: 1.5px solid var(--blue);
+  border-radius: 5px;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* Red "now" marker: a small bar under the current half hour */
+.now {
+  position: absolute;
+  bottom: -5px;
+  height: 3px;
+  width: calc(100% / 48);
+  background: var(--now);
+  border-radius: 1px;
+  pointer-events: none;
+  z-index: 2;
+}
+
+[hidden] { display: none !important; }
+
+.phone-tip { display: none; padding: 0 14px 8px; font-size: 11px; color: var(--muted); }
+
+/* ---------- Footer: add city, work hours, legend ---------- */
+.card-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+  padding: 2px 14px 0;
+}
+
+.footer-left {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+/* The city search box and its list of matches */
+.add-city { position: relative; width: 300px; max-width: 100%; }
+
+.add-city input {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  font: inherit;
+  padding: 6px 9px;
+}
+.add-city input::placeholder { color: var(--blue); }
+.add-city input:focus { outline: 2px solid var(--blue); outline-offset: -1px; }
+
+.add-city ul {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 5;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+}
+
+.add-city li {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 7px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+.add-city li.active, .add-city li[role="option"]:hover { background: #E8F0FD; }
+.add-city li .muted { font-size: 11px; white-space: nowrap; }
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.work-hours { color: var(--muted); }
+.work-hours select { font: inherit; }
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  color: var(--muted);
+}
+.legend span { display: flex; align-items: center; gap: 6px; }
+
+.swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+}
+.swatch.night { background: var(--night); }
+.swatch.edge { background: var(--edge); }
+.swatch.work { background: var(--work); }
+
+/* Legend key for the red "now" marker: same short bar shape as on the grid */
+.now-key { width: 12px; height: 3px; background: var(--now); }
+
+/* ---------- Phones: stack the left part so the strip has room ---------- */
+@media (max-width: 640px) {
+  .widget { padding: 10px; }
+  .phone-tip { display: block; }
+
+  .city-info {
+    width: 150px;
+    padding-right: 8px;
+    grid-template-columns: 1fr 36px;
+    grid-template-areas:
+      "name actions"
+      "range range";
+    row-gap: 4px;
+  }
+
+  .range { text-align: left; }
+  .range-time { font-size: 12px; }
+}
