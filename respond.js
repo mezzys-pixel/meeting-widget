@@ -72,7 +72,7 @@ function drawGrid() {
   const table = byId("paint-grid");
   table.innerHTML = "";
   table.style.gridTemplateColumns = "64px repeat(" + columns.length + ", minmax(44px, 1fr))";
-  table.append(make("span", "time-label"));
+  table.append(make("span", "time-label corner"));
   for (const date of columns) table.append(make("span", "day-label", date));
 
   cells = [];
@@ -99,6 +99,11 @@ function drawGrid() {
     "Drag across the grid to paint your times (shown in your time zone, " +
     offsetText(offsetMinutes(answer.cellSlots[0] * SLOT_MS, answer.zone)) + ").";
   paintCells();
+
+  // Some screens hide scrollbars, so say when there is more to see
+  const box = byId("paint-scroll");
+  const more = box.scrollHeight > box.clientHeight || box.scrollWidth > box.clientWidth;
+  byId("more-note").textContent = more ? "Scroll inside the grid to see more." : "";
 }
 
 // Each half hour is marked "free", "maybe" (if needed) or "" (not marked)
@@ -160,6 +165,7 @@ paintGrid.addEventListener("pointerdown", (event) => {
   if (!start) return;
   drag = { start, mark: markFor(start.slot), free: new Set(answer.free), maybe: new Set(answer.maybe) };
   paintGrid.setPointerCapture(event.pointerId);
+  say(""); // an earlier "Saved" no longer matches what is on screen
   spread(start);
 });
 paintGrid.addEventListener("pointermove", (event) => {
@@ -176,6 +182,7 @@ paintGrid.addEventListener("click", (event) => {
   if (!hit || event.detail !== 0) return; // mouse and touch are handled above
   const { slot } = cells[Number(hit.dataset.cell)];
   setMark(slot, markFor(slot));
+  say("");
   paintCells();
 });
 
@@ -184,7 +191,27 @@ paintGrid.addEventListener("click", (event) => {
 // Each painted half hour is two quarter-hour slots
 const toQuarters = (set) => [...set].flatMap((slot) => [slot, slot + 1]);
 
-const hoursText = (set) => set.size / 2 + (set.size === 2 ? " hour" : " hours");
+// One line per day, like "Tue, Dec 15: free 2:00p - 3:30p; if needed 4:00p - 5:00p"
+function summary() {
+  const days = new Map(); // your local date -> its unbroken runs of each mark
+  for (const slot of [...answer.free, ...answer.maybe].sort((a, b) => a - b)) {
+    const date = fullDate(localTime(slot * SLOT_MS, answer.zone));
+    if (!days.has(date)) days.set(date, { free: [], maybe: [] });
+    const runs = days.get(date)[markOf(slot)];
+    const last = runs[runs.length - 1];
+    if (last && last.to === slot) last.to = slot + 2; // carries on from the box before
+    else runs.push({ from: slot, to: slot + 2 });
+  }
+
+  const time = (slot) => clockText(localTime(slot * SLOT_MS, answer.zone));
+  const list = (runs) => runs.map((r) => time(r.from) + " - " + time(r.to)).join(", ");
+  return [...days].map(([date, { free, maybe }]) => {
+    const parts = [];
+    if (free.length) parts.push("free " + list(free));
+    if (maybe.length) parts.push("if needed " + list(maybe));
+    return date + ": " + parts.join("; ");
+  }).join("\n");
+}
 
 // The saved times that are still part of this event
 function fromSaved(list) {
@@ -231,8 +258,8 @@ async function send(action) {
 
     if (action === "save") {
       answer.replace = true;
-      say("Saved. You marked " + hoursText(answer.free) + " free" +
-          (answer.maybe.size ? " and " + hoursText(answer.maybe) + " if needed." : "."));
+      const marked = summary();
+      say(marked ? "Saved. You've marked:\n" + marked : "Saved. You haven't marked any times.");
     } else if (result.found) {
       answer.replace = true;
       answer.free = fromSaved(result.freeSlots);
@@ -296,6 +323,7 @@ function startAnswers(info, eventId) {
   }
   menu.onchange = () => {
     answer.zone = menu.value;
+    say(""); // times in an old message would be in the previous zone
     drawGrid(); // what you painted stays on the same real moments
   };
 

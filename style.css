@@ -481,8 +481,14 @@ fieldset.field legend { padding: 0; margin-bottom: 5px; }
 /* ---------- Members' availability ---------- */
 .answer-card { margin-top: 14px; }
 .answer-card h2 { overflow-wrap: anywhere; }
-.answer-form { display: flex; flex-direction: column; gap: 14px; max-width: 640px; }
+/* One column on narrow screens; two on wide ones */
+.answer-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; max-width: 900px; }
+.about, .times { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.answer-form h3 { margin: 0; font-size: 13px; }
+.times-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+.privacy { border-top: 1px solid var(--border); padding-top: 10px; }
 .answer-form p:empty { display: none; }
+#answer-message { white-space: pre-line; } /* keeps one day per line */
 
 .who { display: flex; gap: 8px; }
 .who .field { flex: 1; min-width: 0; }
@@ -513,22 +519,26 @@ fieldset.field legend { padding: 0; margin-bottom: 5px; }
 .icon-choice input:checked + span { border-color: var(--blue); background: #E8F0FD; }
 .icon-choice input:focus-visible + span { outline: 2px solid var(--blue); outline-offset: 2px; }
 
-.paint-scroll { overflow-x: auto; }
+/* About 12 rows show at once; longer events scroll inside this box */
+.paint-scroll { overflow: auto; max-height: 370px; padding-right: 8px; } /* room for the scrollbar */
 .paint-grid {
   display: grid;
   gap: 3px;
   user-select: none;
   -webkit-user-select: none;
 }
-.day-label { text-align: center; font-size: 11px; color: var(--muted); white-space: nowrap; padding: 0 3px; }
-.time-label {
-  position: sticky;   /* stays put while many days scroll sideways */
-  left: 0;
+/* The dates stay at the top and the times on the left while the grid scrolls.
+   The white shadow hides boxes passing through the gaps between labels. */
+.day-label, .time-label {
+  position: sticky;
   background: #fff;
-  align-self: center;
+  box-shadow: 0 0 0 3px #fff;
   font-size: 11px;
   color: var(--muted);
 }
+.day-label { top: 0; z-index: 1; text-align: center; white-space: nowrap; padding: 0 3px; }
+.time-label { left: 0; display: flex; align-items: center; }
+.time-label.corner { top: 0; z-index: 2; }
 .cell {
   height: 26px;
   border: 0;
@@ -536,6 +546,7 @@ fieldset.field legend { padding: 0; margin-bottom: 5px; }
   background: #EDEDEB;
   cursor: pointer;
   touch-action: none;   /* a finger paints instead of scrolling */
+  scroll-margin: 22px 0 0 68px; /* Tab never hides a box under the labels */
 }
 .cell.on { background: var(--paint); }
 /* "If needed" is striped, so it does not rely on color alone */
@@ -551,6 +562,15 @@ fieldset.field legend { padding: 0; margin-bottom: 5px; }
   .icons { grid-template-columns: repeat(6, 36px); }
 }
 .answer-tip { padding: 0; }
+
+/* Wide screens: "About you" on the left, the time grid on the right */
+@media (min-width: 641px) {
+  .answer-form { grid-template-columns: 250px minmax(0, 1fr); column-gap: 24px; }
+  .about { border-right: 1px solid var(--border); padding-right: 24px; }
+  .privacy { grid-column: 1 / -1; }
+  .icons { grid-template-columns: repeat(8, 27px); gap: 4px; }
+  .icon-choice span { width: 27px; height: 27px; font-size: 14px; }
+}
 
 /* ---------- Phones: stack the left part so the strip has room ---------- */
 @media (max-width: 640px) {
