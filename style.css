@@ -118,6 +118,13 @@ h1 {
   grid-template-areas: "name actions range";
   align-items: center;
   column-gap: 6px;
+  /* Cover the full height of the row (and a bit more, for the outline and red
+     marker), so nothing shows through while the strip scrolls behind it */
+  align-self: stretch;
+  align-content: center;
+  margin: -5px 0;
+  padding-top: 5px;
+  padding-bottom: 5px;
 }
 
 .city-name { grid-area: name; min-width: 0; }
