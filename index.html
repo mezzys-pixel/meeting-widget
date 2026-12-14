@@ -14,6 +14,7 @@
       <h1>Time zones</h1>
       <div class="top-right">
         <span id="selected-text" class="muted"></span>
+        <a id="create-link" class="link" href="create.html" target="_blank" rel="noopener" hidden>Create event</a>
         <div class="toggle" role="group" aria-label="Clock format">
           <button type="button" data-format="12">12h</button>
           <button type="button" data-format="24">24h</button>
@@ -58,9 +59,14 @@
       </div>
     </section>
 
+    <!-- Filled in by event.js when the address has ?e=... -->
+    <section class="card event-card" id="event-card" hidden></section>
+
   </main>
 
   <script src="cities.js"></script>
+  <script src="config.js"></script>
   <script src="script.js"></script>
+  <script src="event.js"></script>
 </body>
 </html>

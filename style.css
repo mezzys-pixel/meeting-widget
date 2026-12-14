@@ -353,6 +353,90 @@ h1 {
 /* Legend key for the red "now" marker: same short bar shape as on the grid */
 .now-key { width: 12px; height: 3px; background: var(--now); }
 
+/* ---------- Events: the card under the grid, and the create page ---------- */
+.link { color: var(--blue); text-decoration: none; }
+.link:hover { text-decoration: underline; }
+
+.event-card { margin-top: 14px; padding: 14px; }
+.event-card h2 { margin: 0 0 8px; font-size: 15px; overflow-wrap: anywhere; }
+.event-card p { margin: 4px 0; }
+.organizer { color: #2E6B2E; }
+
+.narrow { max-width: 420px; }
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px 14px;
+}
+.form h2, .form p { margin: 0; }
+.form h2 { font-size: 15px; }
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  color: var(--muted);
+}
+fieldset.field { border: 0; margin: 0; padding: 0; min-width: 0; }
+fieldset.field legend { padding: 0; margin-bottom: 5px; }
+
+.form input[type="text"], .form input[type="date"], .form select {
+  width: 100%;
+  min-width: 0;
+  font: inherit;
+  color: var(--text);
+  background: #fff;
+  border: 1px solid #D4D4D4;
+  border-radius: 8px;
+  padding: 8px 10px;
+}
+
+.pair { display: flex; align-items: center; gap: 8px; color: var(--muted); }
+
+.choices { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* Radio buttons drawn as buttons: the real dot is hidden but still usable */
+.pill, .theme { position: relative; cursor: pointer; color: var(--text); }
+.pill input, .theme input { position: absolute; opacity: 0; }
+
+.pill span {
+  display: block;
+  border: 1px solid #D4D4D4;
+  border-radius: 8px;
+  padding: 7px 12px;
+}
+.pill input:checked + span { background: #E8F0FD; border-color: #E8F0FD; color: var(--blue); }
+
+.theme {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 6px;
+  border: 1.5px solid transparent;
+  border-radius: 8px;
+}
+.theme span { display: flex; }
+.theme i { width: 16px; height: 16px; }
+.theme:has(input:checked) { border-color: var(--blue); color: var(--blue); }
+
+/* Shows a ring when you move around with the Tab key */
+.pill input:focus-visible + span, .theme:has(input:focus-visible) {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.primary, .secondary { font: inherit; border-radius: 8px; cursor: pointer; }
+.primary { background: #1F1F1C; color: #fff; border: 0; padding: 10px; font-weight: 500; }
+.primary:disabled { opacity: 0.5; cursor: default; }
+.secondary { background: #fff; border: 1px solid #D4D4D4; padding: 0 12px; }
+
+.copy-row { display: flex; gap: 6px; }
+.error { color: #B42318; }
+.small { font-size: 12px; }
+
 /* ---------- Phones: stack the left part so the strip has room ---------- */
 @media (max-width: 640px) {
   .widget { padding: 10px; }

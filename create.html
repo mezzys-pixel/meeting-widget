@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Create event</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="widget narrow">
+    <header class="top">
+      <h1>Create event</h1>
+      <a class="link" href="index.html">Back to time zones</a>
+    </header>
+
+    <!-- The form -->
+    <form class="card form" id="form" novalidate>
+      <label class="field">Event name
+        <input type="text" id="name" maxlength="80" placeholder="Team sync">
+      </label>
+
+      <fieldset class="field">
+        <legend>Dates</legend>
+        <div class="pair">
+          <input type="date" id="start-date" aria-label="First date">
+          <span>to</span>
+          <input type="date" id="end-date" aria-label="Last date">
+        </div>
+      </fieldset>
+
+      <fieldset class="field">
+        <legend>Hours to show</legend>
+        <div class="pair">
+          <select id="day-start" aria-label="From hour"></select>
+          <span>to</span>
+          <select id="day-end" aria-label="To hour"></select>
+        </div>
+      </fieldset>
+
+      <label class="field">Time zone (defaults to your home city)
+        <select id="city"></select>
+      </label>
+
+      <fieldset class="field">
+        <legend>Meeting length</legend>
+        <div class="choices">
+          <label class="pill"><input type="radio" name="length" value="30"><span>30 min</span></label>
+          <label class="pill"><input type="radio" name="length" value="60" checked><span>60 min</span></label>
+          <label class="pill"><input type="radio" name="length" value="90"><span>90 min</span></label>
+        </div>
+      </fieldset>
+
+      <label class="check">
+        <input type="checkbox" id="use-work">
+        Use work hours when ranking the best times (optional)
+      </label>
+      <div class="pair" id="work-pair" hidden>
+        <select id="work-start" aria-label="Work start"></select>
+        <span>to</span>
+        <select id="work-end" aria-label="Work end"></select>
+      </div>
+
+      <fieldset class="field">
+        <legend>Heatmap theme (only you can change this)</legend>
+        <div class="choices">
+          <label class="theme"><input type="radio" name="theme" value="green" checked>
+            <span><i style="background:#DDEEDD"></i><i style="background:#9FD39F"></i><i style="background:#4FA24F"></i><i style="background:#2E6B2E"></i></span>Green</label>
+          <label class="theme"><input type="radio" name="theme" value="blue">
+            <span><i style="background:#DBE8FC"></i><i style="background:#8FB5F0"></i><i style="background:#4F8AE8"></i><i style="background:#2F6FDE"></i></span>Blue</label>
+          <label class="theme"><input type="radio" name="theme" value="amber">
+            <span><i style="background:#FCEBC8"></i><i style="background:#F3C969"></i><i style="background:#DF9F28"></i><i style="background:#A66C0B"></i></span>Amber</label>
+          <label class="theme"><input type="radio" name="theme" value="gray">
+            <span><i style="background:#E8E8E6"></i><i style="background:#C5C5C0"></i><i style="background:#90908B"></i><i style="background:#4A4A47"></i></span>Gray</label>
+        </div>
+      </fieldset>
+
+      <p class="muted small" id="suggested-note" hidden></p>
+      <p class="error" id="error" role="alert" hidden></p>
+      <button type="submit" class="primary" id="submit">Create event</button>
+      <p class="muted small">
+        You will get a member link and a private admin link. Save the admin link, it is shown once.
+      </p>
+    </form>
+
+    <!-- Shown after the event is created -->
+    <section class="card form" id="done" hidden>
+      <h2 id="done-title">Your event is ready</h2>
+
+      <label class="field">Member link (share this)
+        <span class="copy-row">
+          <input type="text" id="member-link" readonly>
+          <button type="button" class="secondary" data-copy="member-link">Copy</button>
+        </span>
+      </label>
+
+      <label class="field">Admin link (keep this private)
+        <span class="copy-row">
+          <input type="text" id="admin-link" readonly>
+          <button type="button" class="secondary" data-copy="admin-link">Copy</button>
+        </span>
+      </label>
+
+      <p class="error">Save the admin link now. It cannot be shown again.</p>
+      <p><a class="link" id="open-event" href="#">Open the event</a></p>
+    </section>
+  </main>
+
+  <script src="cities.js"></script>
+  <script src="config.js"></script>
+  <script src="create.js"></script>
+</body>
+</html>
