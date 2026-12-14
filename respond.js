@@ -14,7 +14,8 @@ const byId = (id) => document.getElementById(id);
 const answer = {
   eventId: "",
   cellSlots: [],        // the first slot of every half hour the event offers
-  free: new Set(),      // the ones you painted
+  free: new Set(),      // the ones you painted as free
+  maybe: new Set(),     // the ones you painted as "if needed"
   replace: false,       // true once it is safe to overwrite an earlier answer
   zone: Intl.DateTimeFormat().resolvedOptions().timeZone,
 };
@@ -88,30 +89,48 @@ function drawGrid() {
       }
       const element = make("button", "cell");
       element.type = "button";
-      element.setAttribute("aria-label", date + " " + time);
       element.dataset.cell = cells.length;
-      cells.push({ element, row: r, column: c, slot: found.slot });
+      cells.push({ element, row: r, column: c, slot: found.slot, label: date + " " + time });
       table.append(element);
     });
   });
 
   byId("zone-note").textContent =
-    "Drag across the grid to paint the times you are free (shown in your time zone, " +
+    "Drag across the grid to paint your times (shown in your time zone, " +
     offsetText(offsetMinutes(answer.cellSlots[0] * SLOT_MS, answer.zone)) + ").";
   paintCells();
 }
 
+// Each half hour is marked "free", "maybe" (if needed) or "" (not marked)
+const markOf = (slot) => (answer.free.has(slot) ? "free" : answer.maybe.has(slot) ? "maybe" : "");
+
+function setMark(slot, mark) {
+  answer.free.delete(slot);
+  answer.maybe.delete(slot);
+  if (mark) answer[mark].add(slot);
+}
+
+// What a drag starting on this box does: paint the chosen mark,
+// or clear it if the box already has that mark
+function markFor(slot) {
+  const chosen = document.querySelector("[name=mode]:checked").value;
+  return markOf(slot) === chosen ? "" : chosen;
+}
+
 function paintCells() {
+  const words = { free: ", free", maybe: ", if needed", "": "" };
   for (const cell of cells) {
-    const on = answer.free.has(cell.slot);
-    cell.element.classList.toggle("on", on);
-    cell.element.setAttribute("aria-pressed", on);
+    const mark = markOf(cell.slot);
+    cell.element.classList.toggle("on", mark === "free");
+    cell.element.classList.toggle("maybe", mark === "maybe");
+    cell.element.setAttribute("aria-pressed", mark !== "");
+    cell.element.setAttribute("aria-label", cell.label + words[mark]);
   }
 }
 
 // ---------- Dragging paints a rectangle ----------
 
-let drag = null; // { start, adding, before }
+let drag = null; // { start, mark, free, maybe }
 
 function cellAt(event) {
   const el = document.elementFromPoint(event.clientX, event.clientY);
@@ -120,13 +139,14 @@ function cellAt(event) {
 }
 
 function spread(to) {
-  const { start, adding, before } = drag;
+  const { start, mark } = drag;
   const inside = (value, a, b) => value >= Math.min(a, b) && value <= Math.max(a, b);
-  answer.free = new Set(before);
+  // Start again from how it looked before this drag, so shrinking it works
+  answer.free = new Set(drag.free);
+  answer.maybe = new Set(drag.maybe);
   for (const cell of cells) {
     if (inside(cell.row, start.row, to.row) && inside(cell.column, start.column, to.column)) {
-      if (adding) answer.free.add(cell.slot);
-      else answer.free.delete(cell.slot);
+      setMark(cell.slot, mark);
     }
   }
   paintCells();
@@ -138,8 +158,7 @@ paintGrid.addEventListener("pointerdown", (event) => {
   if (event.button !== 0) return;
   const start = cellAt(event);
   if (!start) return;
-  // Starting on a painted cell erases; starting on an empty one paints
-  drag = { start, adding: !answer.free.has(start.slot), before: new Set(answer.free) };
+  drag = { start, mark: markFor(start.slot), free: new Set(answer.free), maybe: new Set(answer.maybe) };
   paintGrid.setPointerCapture(event.pointerId);
   spread(start);
 });
@@ -156,12 +175,22 @@ paintGrid.addEventListener("click", (event) => {
   const hit = event.target.closest(".cell");
   if (!hit || event.detail !== 0) return; // mouse and touch are handled above
   const { slot } = cells[Number(hit.dataset.cell)];
-  if (answer.free.has(slot)) answer.free.delete(slot);
-  else answer.free.add(slot);
+  setMark(slot, markFor(slot));
   paintCells();
 });
 
 // ---------- Loading and saving ----------
+
+// Each painted half hour is two quarter-hour slots
+const toQuarters = (set) => [...set].flatMap((slot) => [slot, slot + 1]);
+
+const hoursText = (set) => set.size / 2 + (set.size === 2 ? " hour" : " hours");
+
+// The saved times that are still part of this event
+function fromSaved(list) {
+  const saved = new Set(list);
+  return new Set(answer.cellSlots.filter((slot) => saved.has(slot)));
+}
 
 function say(text, isError) {
   const box = byId("answer-message");
@@ -191,8 +220,8 @@ async function send(action) {
         pin,
         icon: icon && icon.value,
         timeZone: answer.zone,
-        // each painted half hour is two quarter-hour slots
-        freeSlots: [...answer.free].flatMap((slot) => [slot, slot + 1]),
+        freeSlots: toQuarters(answer.free),
+        ifNeededSlots: toQuarters(answer.maybe),
         replace: answer.replace,
       }),
     });
@@ -202,12 +231,12 @@ async function send(action) {
 
     if (action === "save") {
       answer.replace = true;
-      const hours = answer.free.size / 2;
-      say("Saved. You marked " + hours + (hours === 1 ? " hour" : " hours") + " as free.");
+      say("Saved. You marked " + hoursText(answer.free) + " free" +
+          (answer.maybe.size ? " and " + hoursText(answer.maybe) + " if needed." : "."));
     } else if (result.found) {
       answer.replace = true;
-      const saved = new Set(result.freeSlots);
-      answer.free = new Set(answer.cellSlots.filter((slot) => saved.has(slot)));
+      answer.free = fromSaved(result.freeSlots);
+      answer.maybe = fromSaved(result.ifNeededSlots);
       const radio = document.querySelector('[name=icon][value="' + result.icon + '"]');
       if (radio) radio.checked = true;
       paintCells();
@@ -238,7 +267,13 @@ function startAnswers(info, eventId) {
   answer.eventId = eventId;
   answer.cellSlots = offeredSlots(info);
   byId("answer-title").textContent = info.name + ": add your availability";
-  byId("paint-grid").style.setProperty("--paint", PAINT[info.theme] || PAINT.green);
+  byId("answer-card").style.setProperty("--paint", PAINT[info.theme] || PAINT.green);
+
+  const boxes = info.meeting_minutes / 30; // how many boxes one meeting needs
+  byId("box-note").textContent = boxes === 1
+    ? "Each box is 30 minutes, and so is this meeting, so every box you mark counts."
+    : "Each box is 30 minutes. This meeting is " + info.meeting_minutes +
+      " minutes, so try to mark at least " + boxes + " boxes in a row.";
 
   const icons = byId("icons");
   icons.innerHTML = "";

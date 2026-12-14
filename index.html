@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Time zones</title>
-  <!-- ?v=4: raise this number after changing a file, so browsers fetch the new copy -->
-  <link rel="stylesheet" href="style.css?v=4">
+  <!-- ?v=6: raise this number after changing a file, so browsers fetch the new copy -->
+  <link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
   <main class="widget">
@@ -85,6 +85,16 @@
         <label class="field">Your time zone
           <select id="member-zone"></select>
         </label>
+        <fieldset class="field">
+          <legend>Mark your times as</legend>
+          <div class="choices">
+            <label class="pill mode"><input type="radio" name="mode" value="free" checked>
+              <span><i class="key"></i>Free</span></label>
+            <label class="pill mode"><input type="radio" name="mode" value="maybe">
+              <span><i class="key maybe"></i>If needed</span></label>
+          </div>
+        </fieldset>
+        <p class="small" id="box-note"></p>
         <p class="muted small" id="zone-note"></p>
         <div class="phone-tip answer-tip">To scroll on a phone, swipe the times on the left, not the boxes.</div>
         <div class="paint-scroll">
@@ -106,7 +116,7 @@
   <script src="cities.js?v=3"></script>
   <script src="config.js?v=3"></script>
   <script src="script.js?v=3"></script>
-  <script src="respond.js?v=4"></script>
-  <script src="event.js?v=4"></script>
+  <script src="respond.js?v=6"></script>
+  <script src="event.js?v=5"></script>
 </body>
 </html>

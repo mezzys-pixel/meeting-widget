@@ -21,15 +21,22 @@ createLink.addEventListener("click", () => {
   createLink.href = url.href;
 });
 
-function addLine(tag, text, className) {
-  const el = make(tag, className);
-  el.textContent = text; // textContent: what people type can never run as code
-  eventCard.append(el);
+// textContent is used on purpose: what people type can never run as code
+function addTile(parent, label, value, detail, extraClass) {
+  const tile = make("div", "tile" + (extraClass ? " " + extraClass : ""));
+  for (const [className, text] of [["tile-label", label], ["tile-value", value], ["tile-detail", detail]]) {
+    const line = make("div", className);
+    line.textContent = text;
+    tile.append(line);
+  }
+  parent.append(tile);
 }
 
 function showMessage(text) {
   eventCard.innerHTML = "";
-  addLine("p", text, "muted");
+  const line = make("p", "muted");
+  line.textContent = text;
+  eventCard.append(line);
   eventCard.hidden = false;
 }
 
@@ -50,21 +57,34 @@ function showEvent(info, isAdmin) {
   setHome(info.city);
 
   eventCard.innerHTML = "";
-  addLine("h2", info.name);
-  if (isAdmin) addLine("p", "You opened the admin link: you are the organizer.", "organizer");
 
-  const dates = info.start_date === info.end_date
-    ? dayText(info.start_date)
-    : dayText(info.start_date) + " to " + dayText(info.end_date);
-  addLine("p", dates);
-  addLine("p", hourLabel(info.day_start) + " to " + hourLabel(info.day_end) + ", " + info.city + " time");
-  addLine("p", info.meeting_minutes + " minute meeting");
+  // Title, with a badge for the organizer
+  const head = make("div", "event-head");
+  const title = make("h2");
+  title.textContent = info.name;
+  head.append(title);
+  if (isAdmin) head.append(make("span", "badge", "You're the organizer"));
+  eventCard.append(head);
+
+  // One tile per fact
+  const tiles = make("div", "tiles");
+  eventCard.append(tiles);
+
+  const oneDay = info.start_date === info.end_date;
+  const days = (Date.parse(info.end_date) - Date.parse(info.start_date)) / 86400000 + 1;
+  addTile(tiles, oneDay ? "Date" : "Dates",
+    oneDay ? dayText(info.start_date)
+           : dayText(info.start_date) + " to " + dayText(info.end_date),
+    oneDay ? "1 day" : days + " days");
+  addTile(tiles, "Hours",
+    hourLabel(info.day_start) + " - " + hourLabel(info.day_end), info.city + " time");
+  addTile(tiles, "Meeting length", info.meeting_minutes + " min", "");
 
   if (info.suggested_from != null) {
     const start = localTime(info.suggested_from * SLOT_MS, info.time_zone);
     const end = localTime((info.suggested_to + 1) * SLOT_MS, info.time_zone);
-    addLine("p", "Suggested time: " + fullDate(start) + ", " + clockText(start) + " - " +
-                 clockText(end) + " (" + info.city + ")");
+    addTile(tiles, "Suggested time", clockText(start) + " - " + clockText(end),
+      fullDate(start) + ", " + info.city + " time", "suggested");
   }
   eventCard.hidden = false;
   startAnswers(info, eventId);
