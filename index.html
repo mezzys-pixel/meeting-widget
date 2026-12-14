@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Time zones</title>
-  <!-- ?v=8: raise this number after changing a file, so browsers fetch the new copy -->
-  <link rel="stylesheet" href="style.css?v=8">
+  <!-- ?v=9: raise this number after changing a file, so browsers fetch the new copy -->
+  <link rel="stylesheet" href="style.css?v=9">
 </head>
 <body>
   <main class="widget">
@@ -63,6 +63,48 @@
     <!-- Filled in by event.js when the address has ?e=... -->
     <section class="card event-card" id="event-card" hidden></section>
 
+    <!-- Everyone's answers together (heatmap.js) -->
+    <section class="card form group-card" id="group-card" hidden>
+      <div class="group-head">
+        <h2>Group availability</h2>
+        <div class="group-buttons">
+          <button type="button" class="secondary" id="refresh">Refresh</button>
+          <button type="button" class="secondary" id="to-answer">Mark your times</button>
+        </div>
+      </div>
+      <p class="error small" id="group-message" role="status"></p>
+      <div class="group-body">
+        <div class="about">
+          <h3>Best times</h3>
+          <div class="best-list" id="best-list"></div>
+
+          <h3 id="answered-title">Answered</h3>
+          <div class="chips" id="answered"></div>
+
+          <fieldset class="field" id="theme-picker" hidden>
+            <legend>Colors (only you can change this)</legend>
+            <div class="choices">
+              <label class="pill"><input type="radio" name="group-theme" value="green"><span>Green</span></label>
+              <label class="pill"><input type="radio" name="group-theme" value="blue"><span>Blue</span></label>
+              <label class="pill"><input type="radio" name="group-theme" value="amber"><span>Amber</span></label>
+              <label class="pill"><input type="radio" name="group-theme" value="gray"><span>Gray</span></label>
+            </div>
+          </fieldset>
+        </div>
+
+        <div class="times">
+          <p class="muted small" id="heat-note"></p>
+          <div class="heat-key" aria-hidden="true">
+            Fewer <i></i><i></i><i></i><i></i> More free
+          </div>
+          <div class="paint-scroll" id="heat-scroll">
+            <div class="paint-grid" id="heat-grid"></div>
+          </div>
+          <div class="detail small" id="detail" role="status"></div>
+        </div>
+      </div>
+    </section>
+
     <!-- Members add their availability here (respond.js) -->
     <section class="card form answer-card" id="answer-card" hidden>
       <h2 id="answer-title"></h2>
@@ -115,7 +157,7 @@
 
         <p class="muted small privacy">
           Only you can change your answers, using your name and PIN. Anyone with the event link
-          will be able to see names and free times. A PIN is light protection, so don't reuse
+          will be able to see names, free times and time zones. A PIN is light protection, so don't reuse
           one that matters.
         </p>
       </form>
@@ -126,7 +168,8 @@
   <script src="cities.js?v=3"></script>
   <script src="config.js?v=3"></script>
   <script src="script.js?v=3"></script>
-  <script src="respond.js?v=8"></script>
-  <script src="event.js?v=5"></script>
+  <script src="respond.js?v=9"></script>
+  <script src="heatmap.js?v=9"></script>
+  <script src="event.js?v=9"></script>
 </body>
 </html>

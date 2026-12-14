@@ -50,7 +50,7 @@ function hourLabel(h) {
   return clockText({ hour: h % 24, minute: 0 });
 }
 
-function showEvent(info, isAdmin) {
+function showEvent(info, isAdmin, responses, adminKey) {
   // Make the event's city the home row
   if (!CITIES.some((c) => c[0] === info.city)) CITIES.push([info.city, info.time_zone, ""]);
   if (!state.cities.includes(info.city)) state.cities.unshift(info.city);
@@ -88,6 +88,7 @@ function showEvent(info, isAdmin) {
   }
   eventCard.hidden = false;
   startAnswers(info, eventId);
+  startResults(info, responses, isAdmin ? adminKey : null);
 }
 
 async function loadEvent() {
@@ -102,7 +103,7 @@ async function loadEvent() {
     });
     const result = await response.json();
     if (!response.ok) return showMessage(result.error || "Could not load this event.");
-    showEvent(result.event, result.isAdmin);
+    showEvent(result.event, result.isAdmin, result.responses, adminKey);
   } catch {
     showMessage("Could not reach the server. Please reload the page.");
   }

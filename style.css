@@ -572,6 +572,73 @@ fieldset.field legend { padding: 0; margin-bottom: 5px; }
   .icon-choice span { width: 27px; height: 27px; font-size: 14px; }
 }
 
+/* ---------- Group availability: heatmap and best times ---------- */
+.group-card { margin-top: 14px; }
+.group-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+.group-buttons { display: flex; gap: 8px; }
+.group-buttons .secondary { padding: 6px 12px; }
+.group-card p:empty, .detail:empty { display: none; }
+.group-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; max-width: 900px; }
+.group-body h3 { margin: 0; font-size: 13px; }
+
+.best-list { display: flex; flex-direction: column; gap: 8px; }
+.best {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: left;
+  font: inherit;
+  color: var(--text);
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 10px;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.best.first { background: #E8F6EE; border-color: #BFE3CC; }
+.best-tag { font-size: 10px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #2E6B2E; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { background: #F1F1F0; border-radius: 99px; padding: 3px 10px; font-size: 12px; overflow-wrap: anywhere; }
+
+.heat-key { display: flex; align-items: center; gap: 4px; font-size: 11px; color: var(--muted); }
+.heat-key i { width: 14px; height: 14px; border-radius: 3px; }
+.heat-key i:nth-child(1) { background: var(--heat1); }
+.heat-key i:nth-child(2) { background: var(--heat2); }
+.heat-key i:nth-child(3) { background: var(--heat3); }
+.heat-key i:nth-child(4) { background: var(--heat4); }
+
+/* Heatmap boxes scroll like normal content (no painting here) */
+.heat {
+  height: 26px;
+  border: 0;
+  border-radius: 4px;
+  background: #EDEDEB;
+  font: inherit;
+  font-size: 11px;
+  color: var(--text);
+  padding: 0;
+  cursor: pointer;
+  scroll-margin: 22px 0 0 68px;
+}
+.heat.full { color: #fff; }
+/* Nobody fully free, but someone could "if needed": striped, like the answer grid */
+.heat.only-maybe { /* pale stripes, so the number stays readable */
+  background: repeating-linear-gradient(45deg, var(--paint) 0 4px, #fff 4px 8px);
+  box-shadow: inset 0 0 0 1.5px var(--ring);
+}
+#theme-picker .choices { gap: 4px; }
+#theme-picker .pill span { padding: 5px 9px; }
+.heat.picked { outline: 2px solid var(--blue); outline-offset: -2px; }
+.heat:focus-visible { outline: 2px solid var(--blue); }
+.detail { background: #F7F7F7; border-radius: 8px; padding: 10px 12px; overflow-wrap: anywhere; }
+
+@media (min-width: 641px) {
+  .group-body { grid-template-columns: 250px minmax(0, 1fr); column-gap: 24px; }
+  .group-body .about { border-right: 1px solid var(--border); padding-right: 24px; }
+}
+
 /* ---------- Phones: stack the left part so the strip has room ---------- */
 @media (max-width: 640px) {
   .widget { padding: 10px; }

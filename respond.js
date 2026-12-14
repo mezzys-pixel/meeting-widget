@@ -47,7 +47,9 @@ function offeredSlots(info) {
 
 let cells = []; // { element, row, column, slot }
 
-function drawGrid() {
+// Lays out the event's half hours in your time zone. Used by this grid and by
+// the group heatmap. makeCell(slot, row, column, label) returns the box to add.
+function fillTable(table, makeCell) {
   const columns = []; // your local dates
   const rowKeys = []; // your local times of day
   const placed = [];
@@ -69,13 +71,11 @@ function drawGrid() {
   }
   rowKeys.sort((a, b) => a - b);
 
-  const table = byId("paint-grid");
   table.innerHTML = "";
   table.style.gridTemplateColumns = "64px repeat(" + columns.length + ", minmax(44px, 1fr))";
   table.append(make("span", "time-label corner"));
   for (const date of columns) table.append(make("span", "day-label", date));
 
-  cells = [];
   rowKeys.forEach((key, r) => {
     const minutes = Math.floor(key / 2);
     const time = clockText({ hour: Math.floor(minutes / 60), minute: minutes % 60 });
@@ -87,12 +87,19 @@ function drawGrid() {
         table.append(make("span")); // a time that is not part of the event
         return;
       }
-      const element = make("button", "cell");
-      element.type = "button";
-      element.dataset.cell = cells.length;
-      cells.push({ element, row: r, column: c, slot: found.slot, label: date + " " + time });
-      table.append(element);
+      table.append(makeCell(found.slot, r, c, date + " " + time));
     });
+  });
+}
+
+function drawGrid() {
+  cells = [];
+  fillTable(byId("paint-grid"), (slot, row, column, label) => {
+    const element = make("button", "cell");
+    element.type = "button";
+    element.dataset.cell = cells.length;
+    cells.push({ element, row, column, slot, label });
+    return element;
   });
 
   byId("zone-note").textContent =
@@ -260,6 +267,7 @@ async function send(action) {
       answer.replace = true;
       const marked = summary();
       say(marked ? "Saved. You've marked:\n" + marked : "Saved. You haven't marked any times.");
+      refreshResults(); // your answer shows in the heatmap straight away
     } else if (result.found) {
       answer.replace = true;
       answer.free = fromSaved(result.freeSlots);
@@ -325,6 +333,7 @@ function startAnswers(info, eventId) {
     answer.zone = menu.value;
     say(""); // times in an old message would be in the previous zone
     drawGrid(); // what you painted stays on the same real moments
+    drawResults();
   };
 
   byId("answer-card").hidden = false;
