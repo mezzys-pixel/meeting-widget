@@ -357,6 +357,18 @@ h1 {
 .link { color: var(--blue); text-decoration: none; }
 .link:hover { text-decoration: underline; }
 
+/* The "+ Create event" button at the top of the grid */
+.create-button {
+  background: var(--blue);
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  padding: 7px 14px;
+  border-radius: 8px;
+}
+.create-button:hover { background: #2559B8; }
+
 .event-card { margin-top: 14px; padding: 14px; }
 .event-card h2 { margin: 0 0 8px; font-size: 15px; overflow-wrap: anywhere; }
 .event-card p { margin: 4px 0; }

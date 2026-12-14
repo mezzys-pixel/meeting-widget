@@ -4,7 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Time zones</title>
-  <link rel="stylesheet" href="style.css">
+  <!-- ?v=3: raise this number after changing a file, so browsers fetch the new copy -->
+  <link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
   <main class="widget">
@@ -14,7 +15,7 @@
       <h1>Time zones</h1>
       <div class="top-right">
         <span id="selected-text" class="muted"></span>
-        <a id="create-link" class="link" href="create.html" target="_blank" rel="noopener" hidden>Create event</a>
+        <a id="create-link" class="create-button" href="create.html" target="_blank" rel="noopener" hidden>+ Create event</a>
         <div class="toggle" role="group" aria-label="Clock format">
           <button type="button" data-format="12">12h</button>
           <button type="button" data-format="24">24h</button>
@@ -64,9 +65,9 @@
 
   </main>
 
-  <script src="cities.js"></script>
-  <script src="config.js"></script>
-  <script src="script.js"></script>
-  <script src="event.js"></script>
+  <script src="cities.js?v=3"></script>
+  <script src="config.js?v=3"></script>
+  <script src="script.js?v=3"></script>
+  <script src="event.js?v=3"></script>
 </body>
 </html>
