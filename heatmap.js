@@ -16,6 +16,7 @@ const group = {
   people: [],        // { name, icon, zone, free: Set, maybe: Set }
   adminKey: null,    // only the organizer has one
   picked: null,      // the box or best time you are looking at
+  removing: null,    // the name the organizer is being asked to confirm
 };
 
 // ---------- Counting ----------
@@ -123,8 +124,7 @@ function drawResults() {
   if (!group.info || byId("group-card").hidden) return;
   const count = group.people.length;
   byId("answered-title").textContent = "Answered (" + count + ")";
-  byId("answered").replaceChildren(
-    ...group.people.map((p) => text("span", "chip", p.icon + " " + p.name)));
+  drawPeople();
   byId("heat-note").textContent = count
     ? "Darker means more people free. +1 means one more if needed. Tap a box to see who."
     : "No answers yet. Be the first below.";
@@ -132,6 +132,66 @@ function drawResults() {
   drawHeatmap();
   drawBestTimes();
   showDetail(group.picked);
+}
+
+// Who answered. The organizer also gets an × on each name, then a question.
+function drawPeople() {
+  const list = byId("answered");
+  list.replaceChildren(...group.people.map((person) => {
+    if (person.name === group.removing) return confirmBox(person);
+    const chip = text("span", "chip", person.icon + " " + person.name);
+    if (group.adminKey) {
+      const x = text("button", "chip-x", "×");
+      x.type = "button";
+      x.setAttribute("aria-label", "Remove " + person.name);
+      x.addEventListener("click", () => {
+        group.removing = person.name;
+        drawPeople();
+        list.querySelector(".confirm .secondary").focus(); // Enter cancels, not removes
+      });
+      chip.append(x);
+    }
+    return chip;
+  }));
+}
+
+function confirmBox(person) {
+  const box = make("div", "confirm");
+  const yes = text("button", "danger", "Remove");
+  const no = text("button", "secondary", "Cancel");
+  yes.type = no.type = "button";
+  yes.addEventListener("click", () => removePerson(person.name));
+  no.addEventListener("click", () => {
+    group.removing = null;
+    drawPeople();
+  });
+  const buttons = make("div", "confirm-buttons");
+  buttons.append(yes, no);
+  box.append(text("div", "", "Remove " + person.name + "'s answer? This can't be undone."), buttons);
+  return box;
+}
+
+async function removePerson(name) {
+  group.removing = null;
+  drawPeople();
+  groupMessage("Removing...");
+  let problem = "";
+  try {
+    const response = await fetch(EVENTS_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-admin-key": group.adminKey },
+      body: JSON.stringify({ action: "remove", eventId: group.info.id, name }),
+    });
+    const result = await response.json();
+    if (!result.removed) problem = result.error || "Could not remove that answer.";
+  } catch {
+    problem = "Could not reach the server.";
+  }
+  if (!problem) {
+    group.people = group.people.filter((p) => p.name !== name);
+    drawResults();
+  }
+  groupMessage(problem);
 }
 
 function drawHeatmap() {
@@ -293,6 +353,7 @@ function startResults(info, rows, adminKey) {
   group.info = info;
   group.adminKey = adminKey;
   group.picked = null;
+  group.removing = null;
   usePeople(rows);
   byId("theme-picker").hidden = !adminKey;
   byId("group-card").hidden = false;
