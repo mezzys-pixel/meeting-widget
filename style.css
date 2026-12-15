@@ -685,34 +685,86 @@ fieldset.field legend { padding: 0; margin-bottom: 5px; }
 
 /* Version 2: the slim event bar, the two buttons and the organizer unlock */
 
-.event-card { display: flex; flex-direction: column; gap: 10px; }
+/* The event card has its own tint, so it stands apart from the white grid card */
+.event-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: #EEF4FF;
+  border-color: #CFDDF7;
+  border-left: 5px solid var(--blue);
+  padding: 16px 16px 16px 18px;
+}
 .event-card p, .event-card h2 { margin: 0; }
+.event-card h2 { font-size: 22px; line-height: 1.2; }
+.event-head { margin-bottom: 0; gap: 10px 12px; }
+/* On a narrow screen the Organizer button drops below instead of squeezing the name */
+.event-title { display: flex; align-items: center; gap: 14px; flex: 1 1 240px; min-width: 0; }
+.event-icon {
+  width: 56px;
+  height: 56px;
+  flex: none;
+  border-radius: 14px;
+  background: #DCE8FF;
+  color: var(--blue);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.event-words { min-width: 0; }
+.event-desc { margin-top: 3px !important; color: var(--muted); font-size: 14px; overflow-wrap: anywhere; }
+.facts { display: flex; flex-wrap: wrap; gap: 6px; }
+.icon { display: inline-flex; flex: none; }
+.fact {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: #fff;
+  border: 1px solid #D9E3F5;
+  border-radius: 99px;
+  padding: 4px 11px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.fact.suggested { background: #E8F6EE; border-color: #BFE3CD; color: #2E6B2E; font-weight: 600; }
 .head-right { display: flex; align-items: center; gap: 8px; }
 .organizer-button { padding: 5px 12px; }
 .full-page { color: var(--blue); font-size: 13px; text-decoration: none; white-space: nowrap; }
 .full-page:hover { text-decoration: underline; }
-.bar-facts { overflow-wrap: anywhere; }
 
 .tabs { display: flex; flex-wrap: wrap; gap: 8px; }
 .tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   font: inherit;
   font-weight: 600;
   background: #fff;
   border: 1px solid #D4D4D4;
   border-radius: 8px;
-  padding: 9px 14px;
+  padding: 10px 16px;
   cursor: pointer;
 }
-.tab:hover { background: #F7F7F6; }
-.tab[aria-pressed="true"] {
-  background: var(--blue);
-  border-color: var(--blue);
-  color: #fff;
+.tab:hover { background: #F4F7FD; }
+/* The show/hide time zones button sits at the end of the row */
+.tab.grid-toggle { margin-left: auto; font-weight: 500; color: #3F3F3C; }
+/* "Add your availability" is the main action, so it is solid blue */
+.tab.add { background: var(--blue); border-color: var(--blue); color: #fff; }
+.tab.add:hover { background: #2559B8; }
+/* The open panel's button gets a soft ring */
+.tab[aria-pressed="true"] { box-shadow: 0 0 0 3px rgba(47, 111, 222, 0.25); }
+.tab:not(.add)[aria-pressed="true"] { background: #EAF1FF; border-color: var(--blue); }
+.count {
+  background: #DCEBFF;
+  color: #1F55C0;
+  border-radius: 99px;
+  padding: 1px 9px;
+  font-size: 12px;
 }
 
 .unlock {
-  background: #F7F7F6;
-  border: 1px solid var(--border);
+  background: #fff;
+  border: 1px solid #D9E3F5;
   border-radius: 8px;
   padding: 10px 12px;
   display: flex;
@@ -722,6 +774,18 @@ fieldset.field legend { padding: 0; margin-bottom: 5px; }
 .unlock[hidden] { display: none; }
 .unlock-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .unlock-row .primary { padding: 7px 16px; }
+
+/* After creating an event: what to do in Notion */
+.next-steps {
+  background: #EEF4FF;
+  border: 1px solid #CFDDF7;
+  border-left: 5px solid var(--blue);
+  border-radius: 8px;
+  padding: 12px 14px;
+}
+.next-steps h3 { margin: 0 0 6px; font-size: 14px; }
+.next-steps ol { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }
+.next-steps p { margin: 8px 0 0; }
 
 /* The panels sit right under the bar */
 .event-card + .group-card, .event-card + .answer-card, .group-card + .answer-card { margin-top: 14px; }

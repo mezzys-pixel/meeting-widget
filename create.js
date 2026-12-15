@@ -90,6 +90,7 @@ $("form").addEventListener("submit", async (event) => {
   const useWork = $("use-work").checked;
   const body = {
     name: $("name").value,
+    description: $("description").value,
     startDate: $("start-date").value,
     endDate: $("end-date").value,
     dayStart: Number($("day-start").value),

@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Create event</title>
-  <link rel="stylesheet" href="style.css?v=4">
+  <link rel="stylesheet" href="style.css?v=16">
 </head>
 <body>
   <main class="widget narrow">
@@ -17,6 +17,10 @@
     <form class="card form" id="form" novalidate>
       <label class="field">Event name
         <input type="text" id="name" maxlength="80" placeholder="Team sync">
+      </label>
+
+      <label class="field">Short description (optional)
+        <input type="text" id="description" maxlength="140" placeholder="Weekly catch-up with the design team">
       </label>
 
       <fieldset class="field">
@@ -100,6 +104,18 @@
         </span>
       </label>
 
+      <div class="next-steps">
+        <h3>Next: show it in Notion</h3>
+        <ol>
+          <li>Copy the <b>member link</b> above.</li>
+          <li>On your Notion page, type <b>/embed</b> and press Enter.</li>
+          <li>Paste the member link and click <b>Embed link</b>.</li>
+          <li>Drag the bottom edge of the box down to make it tall.</li>
+        </ol>
+        <p class="small">Each new event has its own member link, so repeat this for every event.
+          Never paste the admin link into Notion.</p>
+      </div>
+
       <p class="error">Save the admin link now. It cannot be shown again.</p>
       <p class="muted small">To organize later, open the member link, click Organizer and paste the admin link.</p>
       <p><a class="link" id="open-event" href="#">Open the event</a></p>
@@ -108,6 +124,6 @@
 
   <script src="cities.js?v=3"></script>
   <script src="config.js?v=3"></script>
-  <script src="create.js?v=3"></script>
+  <script src="create.js?v=4"></script>
 </body>
 </html>

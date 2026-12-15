@@ -14,6 +14,7 @@ const createLink = document.getElementById("create-link");
 const eventCard = document.getElementById("event-card");
 const answerCard = document.getElementById("answer-card");
 const groupCard = document.getElementById("group-card");
+const gridCard = document.getElementById("grid-card");
 
 // Take the home city and any selected time along to the form
 createLink.hidden = !EVENTS_URL || !!eventId;
@@ -49,6 +50,39 @@ function dayText(isoDate) {
 
 function hourLabel(h) {
   return clockText({ hour: h % 24, minute: 0 });
+}
+
+// ---------- Small line icons (fixed drawings of ours, never built from typed text) ----------
+
+const ICONS_SVG = {
+  calendar: '<rect x="3" y="4.5" width="18" height="16" rx="2.5"/><path d="M3 9.5h18M8 3v3.5M16 3v3.5"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  sparkle: '<path d="M11 3l2 5.5 5.5 2-5.5 2-2 5.5-2-5.5-5.5-2 5.5-2z"/><path d="M19 16v4M17 18h4"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/>',
+  people: '<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M17 14.2c2.4 0 4.2 1.9 4.2 4.3"/>',
+};
+
+function icon(name, size) {
+  const span = make("span", "icon");
+  span.setAttribute("aria-hidden", "true");
+  span.innerHTML = '<svg viewBox="0 0 24 24" width="' + (size || 16) + '" height="' + (size || 16) +
+    '" fill="none" stroke="currentColor" ' +
+    'stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + ICONS_SVG[name] + "</svg>";
+  return span;
+}
+
+// A span holding plain text (make() would treat its third argument as HTML)
+function plain(words, className) {
+  const span = make("span", className || "");
+  span.textContent = words;
+  return span;
+}
+
+function addFact(parent, iconName, words, extraClass) {
+  const chip = make("span", "fact" + extraClass);
+  chip.append(icon(iconName), plain(words));
+  parent.append(chip);
 }
 
 // ---------- The two panels ----------
@@ -165,9 +199,16 @@ function showEvent(info, responses) {
 
   eventCard.replaceChildren();
 
-  // Name, and on the right the Organizer button
+  // A big icon, the name and (if there is one) the description; on the right the Organizer button
   const head = make("div", "event-head");
-  addText(head, "h2", "", info.name);
+  const title = make("div", "event-title");
+  const tile = make("span", "event-icon");
+  tile.append(icon("calendar", 30));
+  const words = make("div", "event-words");
+  addText(words, "h2", "", info.name);
+  if (info.description) addText(words, "p", "event-desc", info.description);
+  title.append(tile, words);
+  head.append(title);
   const right = make("div", "head-right");
   head.append(right);
 
@@ -183,31 +224,55 @@ function showEvent(info, responses) {
   buildUnlock(right);
   head.after(unlockForm); // the key box opens right under the name
 
-  // One short line of facts
+  // The facts, one small chip each
   const oneDay = info.start_date === info.end_date;
   const facts = [
     oneDay ? dayText(info.start_date) : dayText(info.start_date) + " to " + dayText(info.end_date),
     hourLabel(info.day_start) + " - " + hourLabel(info.day_end) + " " + info.city + " time",
     info.meeting_minutes + " min meeting",
   ];
+  const chips = make("div", "facts");
+  ["calendar", "clock", "clock"].forEach((name, i) => addFact(chips, name, facts[i], ""));
   if (info.suggested_from != null) {
     const start = localTime(info.suggested_from * SLOT_MS, info.time_zone);
     const end = localTime((info.suggested_to + 1) * SLOT_MS, info.time_zone);
-    facts.push("Suggested: " + clockText(start) + " - " + clockText(end));
+    addFact(chips, "sparkle", "Suggested: " + clockText(start) + " - " + clockText(end), " suggested");
   }
-  addText(eventCard, "p", "bar-facts muted small", facts.join("  \u00b7  "));
+  eventCard.append(chips);
 
-  // The two buttons
-  const count = responses ? responses.length : 0;
+  // The two buttons: a blue "Add your availability" and a white "Group availability" with a count
   const tabs = make("div", "tabs");
-  tabButtons.answer = addText(tabs, "button", "tab", "Add your availability");
-  tabButtons.group = addText(tabs, "button", "tab",
-    responses ? "Group availability (" + count + " answered)" : "Group availability");
+  tabButtons.answer = make("button", "tab add");
+  tabButtons.answer.append(icon("plus"), plain("Add your availability"));
+  tabButtons.group = make("button", "tab");
+  tabButtons.group.append(icon("people"), plain("Group availability"));
+  if (responses) tabButtons.group.append(plain(String(responses.length), "count"));
+  tabs.append(tabButtons.answer, tabButtons.group);
   for (const [name, button] of Object.entries(tabButtons)) {
     button.type = "button";
     button.setAttribute("aria-pressed", "false");
     button.addEventListener("click", () => showPanel(name));
   }
+
+  // A third button shows or hides the time zone grid (shown unless the visitor hid it before)
+  const gridButton = make("button", "tab grid-toggle");
+  gridButton.type = "button";
+  const gridWords = plain("");
+  gridButton.append(icon("globe"), gridWords);
+  tabs.append(gridButton);
+  const showGrid = (show, remember) => {
+    gridCard.hidden = !show;
+    document.getElementById("selected-text").hidden = !show; // "Drag to select a time" needs the grid
+    gridWords.textContent = show ? "Hide time zones" : "Show time zones";
+    gridButton.setAttribute("aria-expanded", String(show));
+    if (remember) {
+      try { localStorage.setItem("gridHidden", show ? "" : "1"); } catch { /* some embeds block storage */ }
+    }
+  };
+  let hiddenBefore = false;
+  try { hiddenBefore = localStorage.getItem("gridHidden") === "1"; } catch { /* ignore */ }
+  showGrid(!hiddenBefore, false);
+  gridButton.addEventListener("click", () => showGrid(gridCard.hidden, true));
   if (!responses) tabButtons.group.hidden = true; // an old server without the heatmap
   eventCard.append(tabs);
   eventCard.hidden = false;
@@ -223,8 +288,10 @@ function showEvent(info, responses) {
 // (heatmap.js skips drawing when its panel is hidden, so we hook in before it)
 const drawResultsInPanel = drawResults;
 drawResults = function () {
-  if (tabButtons.group && group.info) {
-    tabButtons.group.textContent = "Group availability (" + group.people.length + " answered)";
+  const badge = tabButtons.group && tabButtons.group.querySelector(".count");
+  if (badge && group.info) {
+    badge.textContent = String(group.people.length);
+    tabButtons.group.setAttribute("aria-label", "Group availability, " + group.people.length + " answered");
   }
   drawResultsInPanel();
 };
