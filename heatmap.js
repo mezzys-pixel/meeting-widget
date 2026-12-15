@@ -266,6 +266,76 @@ function showDetail(boxes) {
       panel.append(text("div", "", label + ": " + group.map((p) => p.icon + " " + p.name).join(", ")));
     }
   }
+  const save = make("button", "secondary calendar-button");
+  save.append(icon("calendarPlus", 16), text("span", "", "Add to calendar (.ics)")); // icon() lives in event.js
+  save.type = "button";
+  save.addEventListener("click", () => downloadCalendar(boxes));
+  panel.append(save);
+}
+
+// ---------- Calendar file (.ics) ----------
+// A calendar file is plain text. Every calendar app (Google, Apple, Outlook) can open one.
+
+// Special characters in text values get a backslash, and line breaks become \n
+function icsEscape(words) {
+  return String(words).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,")
+    .replace(/\r?\n/g, "\\n");
+}
+
+// Lines may be at most 75 bytes; longer ones continue on the next line after a space
+function icsFold(line) {
+  const encoder = new TextEncoder();
+  const lines = [];
+  let current = "";
+  for (const letter of line) {
+    const limit = lines.length ? 74 : 75; // continuation lines start with a space
+    if (encoder.encode(current + letter).length > limit) {
+      lines.push(current);
+      current = "";
+    }
+    current += letter;
+  }
+  lines.push(current);
+  return lines.join("\r\n ");
+}
+
+function icsTime(ms) {
+  return new Date(ms).toISOString().replace(/[-:]|\.\d{3}/g, ""); // 20261216T060000Z
+}
+
+function calendarFile(boxes) {
+  const start = boxes[0] * SLOT_MS;
+  // A picked single box still gets the full meeting length
+  const minutes = Math.max(boxes.length * 30, group.info.meeting_minutes);
+  const end = start + minutes * 60000;
+  const lines = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//Meeting widget//EN",
+    "CALSCALE:GREGORIAN",
+    "METHOD:PUBLISH",
+    "BEGIN:VEVENT",
+    "UID:" + group.info.id + "-" + boxes[0] + "@meeting-widget",
+    "DTSTAMP:" + icsTime(Date.now()),
+    "DTSTART:" + icsTime(start),
+    "DTEND:" + icsTime(end),
+    "SUMMARY:" + icsEscape(group.info.name),
+  ];
+  if (group.info.description) lines.push("DESCRIPTION:" + icsEscape(group.info.description));
+  lines.push("END:VEVENT", "END:VCALENDAR");
+  return lines.map(icsFold).join("\r\n") + "\r\n";
+}
+
+function downloadCalendar(boxes) {
+  const blob = new Blob([calendarFile(boxes)], { type: "text/calendar;charset=utf-8" });
+  const link = document.createElement("a");
+  const name = group.info.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  link.href = URL.createObjectURL(blob);
+  link.download = (name || "meeting") + ".ics";
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 }
 
 byId("heat-grid").addEventListener("click", (event) => {

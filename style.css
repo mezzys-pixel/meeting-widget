@@ -658,6 +658,7 @@ fieldset.field legend { padding: 0; margin-bottom: 5px; }
 .heat.picked { outline: 2px solid var(--blue); outline-offset: -2px; }
 .heat:focus-visible { outline: 2px solid var(--blue); }
 .detail { background: #F7F7F7; border-radius: 8px; padding: 10px 12px; overflow-wrap: anywhere; }
+.calendar-button { display: inline-flex; align-items: center; gap: 7px; margin-top: 8px; padding: 6px 12px; font-size: 13px; }
 
 @media (min-width: 641px) {
   .group-body { grid-template-columns: 250px minmax(0, 1fr); column-gap: 24px; }
@@ -728,7 +729,7 @@ fieldset.field legend { padding: 0; margin-bottom: 5px; }
 }
 .fact.suggested { background: #E8F6EE; border-color: #BFE3CD; color: #2E6B2E; font-weight: 600; }
 .head-right { display: flex; align-items: center; gap: 8px; }
-.organizer-button { padding: 5px 12px; }
+.organizer-button { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; }
 .full-page {
   display: inline-flex;
   align-items: center;

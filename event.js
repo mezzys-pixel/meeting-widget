@@ -60,7 +60,9 @@ const ICONS_SVG = {
   sparkle: '<path d="M11 3l2 5.5 5.5 2-5.5 2-2 5.5-2-5.5-5.5-2 5.5-2z"/><path d="M19 16v4M17 18h4"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
   timer: '<circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2 1.5M9.5 2.5h5M12 2.5v3"/>',
-  chevron: '<path d="M9 5l7 7-7 7"/>',
+  external: '<path d="M7 17L17 7M8 7h9v9"/>',
+  shield: '<path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
+  calendarPlus: '<rect x="3" y="4.5" width="18" height="16" rx="2.5"/><path d="M3 9.5h18M8 3v3.5M16 3v3.5M12 12.5v5M9.5 15h5"/>',
   globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/>',
   people: '<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M17 14.2c2.4 0 4.2 1.9 4.2 4.3"/>',
 };
@@ -201,8 +203,10 @@ function unlockMessage(words) {
 }
 
 function buildUnlock(parent) {
-  unlockButton = addText(parent, "button", "secondary organizer-button", "Organizer");
+  unlockButton = make("button", "secondary organizer-button");
+  unlockButton.append(icon("shield", 15), plain("Organizer"));
   unlockButton.type = "button";
+  parent.append(unlockButton);
   badge = addText(parent, "span", "badge", "You're the organizer");
   badge.hidden = true;
   logoutButton = addText(parent, "button", "secondary organizer-button", "Log out");
@@ -267,7 +271,7 @@ function showEvent(info, responses) {
   // The address is copied without anything after # so no key can travel with it.
   if (window.self !== window.top) {
     const full = make("a", "full-page");
-    full.append(plain("Open full page"), icon("chevron"));
+    full.append(plain("Open full page"), icon("external", 15));
     right.append(full);
     full.href = location.origin + location.pathname + location.search;
     full.target = "_blank";
