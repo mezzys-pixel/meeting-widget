@@ -59,6 +59,8 @@ const ICONS_SVG = {
   clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   sparkle: '<path d="M11 3l2 5.5 5.5 2-5.5 2-2 5.5-2-5.5-5.5-2 5.5-2z"/><path d="M19 16v4M17 18h4"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
+  timer: '<circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2 1.5M9.5 2.5h5M12 2.5v3"/>',
+  chevron: '<path d="M9 5l7 7-7 7"/>',
   globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/>',
   people: '<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M17 14.2c2.4 0 4.2 1.9 4.2 4.3"/>',
 };
@@ -84,6 +86,34 @@ function addFact(parent, iconName, words, extraClass) {
   chip.append(icon(iconName), plain(words));
   parent.append(chip);
 }
+
+// ---------- The card's colors follow the theme the organizer chose ----------
+
+// accent: buttons and top bar (dark enough for white text); soft: pale fill; text: on the pale fill
+const CARD_COLORS = {
+  green: { accent: "#2E7D4F", hover: "#256A41", soft: "#E3F1E8", text: "#1F6B3F", ring: "#2E7D4F40" },
+  blue:  { accent: "#2F6FDE", hover: "#2559B8", soft: "#E4EDFC", text: "#1F55C0", ring: "#2F6FDE40" },
+  amber: { accent: "#A66C0B", hover: "#8A5A08", soft: "#FBEBC8", text: "#7A4F08", ring: "#A66C0B40" },
+  gray:  { accent: "#4A4A47", hover: "#33332F", soft: "#ECECEA", text: "#3A3A37", ring: "#4A4A4740" },
+};
+
+function setCardColors(theme) {
+  const c = CARD_COLORS[theme] || CARD_COLORS.blue;
+  const style = eventCard.style;
+  style.setProperty("--accent", c.accent);
+  style.setProperty("--accent-hover", c.hover);
+  style.setProperty("--accent-soft", c.soft);
+  style.setProperty("--accent-text", c.text);
+  style.setProperty("--accent-ring", c.ring);
+}
+
+// When the organizer picks new colors (or Refresh finds a change), the card follows.
+// heatmap.js calls applyTheme, so we hook in after it.
+const applyThemeToHeatmap = applyTheme;
+applyTheme = function (theme) {
+  applyThemeToHeatmap(theme);
+  setCardColors(theme);
+};
 
 // ---------- The two panels ----------
 
@@ -111,6 +141,7 @@ document.getElementById("to-answer").addEventListener("click", () => {
 let unlockForm = null;
 let unlockButton = null;
 let badge = null;
+let logoutButton = null;
 
 // Accepts the whole admin link or just the key
 function keyFrom(pasted) {
@@ -146,8 +177,23 @@ async function unlock(pasted, quiet) {
   unlockForm.hidden = true;
   unlockButton.hidden = true;
   badge.hidden = false;
+  logoutButton.hidden = false;
   drawResults();
   return true;
+}
+
+// Leave the organizer view: forget the key and hide the organizer-only controls
+function lock() {
+  group.adminKey = null;
+  group.removing = null;
+  document.getElementById("theme-picker").hidden = true;
+  badge.hidden = true;
+  logoutButton.hidden = true;
+  unlockButton.hidden = false;
+  unlockForm.hidden = true;
+  // An old admin link carries the key after #. Drop it, so reloading does not unlock again.
+  if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+  drawResults();
 }
 
 function unlockMessage(words) {
@@ -159,6 +205,10 @@ function buildUnlock(parent) {
   unlockButton.type = "button";
   badge = addText(parent, "span", "badge", "You're the organizer");
   badge.hidden = true;
+  logoutButton = addText(parent, "button", "secondary organizer-button", "Log out");
+  logoutButton.type = "button";
+  logoutButton.hidden = true;
+  logoutButton.addEventListener("click", lock);
 
   unlockForm = make("form", "unlock");
   unlockForm.hidden = true;
@@ -198,16 +248,17 @@ function showEvent(info, responses) {
   setHome(info.city);
 
   eventCard.replaceChildren();
+  setCardColors(info.theme);
 
-  // A big icon, the name and (if there is one) the description; on the right the Organizer button
+  // The name and (if there is one) the description; on the right the Organizer button
   const head = make("div", "event-head");
   const title = make("div", "event-title");
-  const tile = make("span", "event-icon");
-  tile.append(icon("calendar", 30));
   const words = make("div", "event-words");
-  addText(words, "h2", "", info.name);
+  const nameRow = make("div", "event-name"); // the name, then the organizer badge once unlocked
+  addText(nameRow, "h2", "", info.name);
+  words.append(nameRow);
   if (info.description) addText(words, "p", "event-desc", info.description);
-  title.append(tile, words);
+  title.append(words);
   head.append(title);
   const right = make("div", "head-right");
   head.append(right);
@@ -215,13 +266,16 @@ function showEvent(info, responses) {
   // Inside an embed (like Notion) the box is small: offer the same page at full size.
   // The address is copied without anything after # so no key can travel with it.
   if (window.self !== window.top) {
-    const full = addText(right, "a", "full-page", "Open full page");
+    const full = make("a", "full-page");
+    full.append(plain("Open full page"), icon("chevron"));
+    right.append(full);
     full.href = location.origin + location.pathname + location.search;
     full.target = "_blank";
     full.rel = "noopener";
   }
   eventCard.append(head);
   buildUnlock(right);
+  nameRow.append(badge); // "You're the organizer" sits beside the name
   head.after(unlockForm); // the key box opens right under the name
 
   // The facts, one small chip each
@@ -232,7 +286,7 @@ function showEvent(info, responses) {
     info.meeting_minutes + " min meeting",
   ];
   const chips = make("div", "facts");
-  ["calendar", "clock", "clock"].forEach((name, i) => addFact(chips, name, facts[i], ""));
+  ["calendar", "clock", "timer"].forEach((name, i) => addFact(chips, name, facts[i], ""));
   if (info.suggested_from != null) {
     const start = localTime(info.suggested_from * SLOT_MS, info.time_zone);
     const end = localTime((info.suggested_to + 1) * SLOT_MS, info.time_zone);
