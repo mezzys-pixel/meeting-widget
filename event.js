@@ -77,7 +77,7 @@ function icon(name, size) {
 }
 
 // A span holding plain text (make() would treat its third argument as HTML)
-function plain(words, className) {
+function textSpan(words, className) {
   const span = make("span", className || "");
   span.textContent = words;
   return span;
@@ -85,7 +85,7 @@ function plain(words, className) {
 
 function addFact(parent, iconName, words, extraClass) {
   const chip = make("span", "fact" + extraClass);
-  chip.append(icon(iconName), plain(words));
+  chip.append(icon(iconName), textSpan(words));
   parent.append(chip);
 }
 
@@ -204,7 +204,7 @@ function unlockMessage(words) {
 
 function buildUnlock(parent) {
   unlockButton = make("button", "secondary organizer-button");
-  unlockButton.append(icon("shield", 15), plain("Organizer"));
+  unlockButton.append(icon("shield", 15), textSpan("Organizer"));
   unlockButton.type = "button";
   parent.append(unlockButton);
   badge = addText(parent, "span", "badge", "You're the organizer");
@@ -271,7 +271,7 @@ function showEvent(info, responses) {
   // The address is copied without anything after # so no key can travel with it.
   if (window.self !== window.top) {
     const full = make("a", "full-page");
-    full.append(plain("Open full page"), icon("external", 15));
+    full.append(textSpan("Open full page"), icon("external", 15));
     right.append(full);
     full.href = location.origin + location.pathname + location.search;
     full.target = "_blank";
@@ -301,10 +301,10 @@ function showEvent(info, responses) {
   // The two buttons: a blue "Add your availability" and a white "Group availability" with a count
   const tabs = make("div", "tabs");
   tabButtons.answer = make("button", "tab add");
-  tabButtons.answer.append(icon("plus"), plain("Add your availability"));
+  tabButtons.answer.append(icon("plus"), textSpan("Add your availability"));
   tabButtons.group = make("button", "tab");
-  tabButtons.group.append(icon("people"), plain("Group availability"));
-  if (responses) tabButtons.group.append(plain(String(responses.length), "count"));
+  tabButtons.group.append(icon("people"), textSpan("Group availability"));
+  if (responses) tabButtons.group.append(textSpan(String(responses.length), "count"));
   tabs.append(tabButtons.answer, tabButtons.group);
   for (const [name, button] of Object.entries(tabButtons)) {
     button.type = "button";
@@ -315,7 +315,7 @@ function showEvent(info, responses) {
   // A third button shows or hides the time zone grid (shown unless the visitor hid it before)
   const gridButton = make("button", "tab grid-toggle");
   gridButton.type = "button";
-  const gridWords = plain("");
+  const gridWords = textSpan("");
   gridButton.append(icon("globe"), gridWords);
   tabs.append(gridButton);
   const showGrid = (show, remember) => {
