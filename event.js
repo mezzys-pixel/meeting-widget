@@ -18,7 +18,7 @@ const gridCard = document.getElementById("grid-card");
 
 // Take the home city and any selected time along to the form
 createLink.hidden = !EVENTS_URL || !!eventId;
-createLink.addEventListener("click", () => {
+createLink.addEventListener("click", (click) => {
   const url = new URL("create.html", location.href);
   url.searchParams.set("city", state.home);
   if (state.selection) {
@@ -26,6 +26,11 @@ createLink.addEventListener("click", () => {
     url.searchParams.set("to", state.selection.to);
   }
   createLink.href = url.href;
+  // Try a new tab. Some embeds (Coda, for one) block new tabs, so then open the form in this same box.
+  click.preventDefault();
+  const tab = window.open(url.href, "_blank");
+  if (tab) tab.opener = null;
+  else location.href = url.href;
 });
 
 // textContent is used on purpose: what people type can never run as code
