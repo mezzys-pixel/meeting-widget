@@ -1,0 +1,42 @@
+/* Version 2: the slim event bar, the two buttons and the organizer unlock */
+
+.event-card { display: flex; flex-direction: column; gap: 10px; }
+.event-card p, .event-card h2 { margin: 0; }
+.head-right { display: flex; align-items: center; gap: 8px; }
+.organizer-button { padding: 5px 12px; }
+.full-page { color: var(--blue); font-size: 13px; text-decoration: none; white-space: nowrap; }
+.full-page:hover { text-decoration: underline; }
+.bar-facts { overflow-wrap: anywhere; }
+
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.tab {
+  font: inherit;
+  font-weight: 600;
+  background: #fff;
+  border: 1px solid #D4D4D4;
+  border-radius: 8px;
+  padding: 9px 14px;
+  cursor: pointer;
+}
+.tab:hover { background: #F7F7F6; }
+.tab[aria-pressed="true"] {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: #fff;
+}
+
+.unlock {
+  background: #F7F7F6;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.unlock[hidden] { display: none; }
+.unlock-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.unlock-row .primary { padding: 7px 16px; }
+
+/* The panels sit right under the bar */
+.event-card + .group-card, .event-card + .answer-card, .group-card + .answer-card { margin-top: 14px; }
